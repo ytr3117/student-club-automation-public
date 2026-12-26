@@ -2,6 +2,15 @@
 
 学生団体の運営を、既存のクラウドサービスと小規模なプログラムで効率化するツール集です。大学の学生音楽団体での運営経験をもとに開発した仕組みを、他団体でも利用できるように汎用化しています。
 
+## オンラインデモ
+
+実際のGoogleサービスに接続せず、架空データで
+システムの操作画面を確認できます。
+
+- [プロジェクト紹介](https://ytr3117.github.io/student-club-automation-public/)
+- [鍵管理操作デモ](https://ytr3117.github.io/student-club-automation-public/demo/index.html)
+- [掲示板デモ](https://ytr3117.github.io/student-club-automation-public/demo/board.html)
+
 ## プロジェクト
 
 | システム | 解決する課題 | 技術 |
