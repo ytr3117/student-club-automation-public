@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Club Automation</title>
+<style>
+:root{color-scheme:light;--ink:#18313b;--sub:#52636a;--accent:#17685c;--line:#d9e3df}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Noto Sans",sans-serif;background:#f5f7f5;color:var(--ink);line-height:1.7}
+main{max-width:1000px;margin:auto;padding:56px 24px}
+header{padding-bottom:30px;border-bottom:1px solid var(--line);margin-bottom:32px}
+h1{font-size:clamp(2.25rem,6vw,4rem);line-height:1.07;letter-spacing:-.045em;margin:0 0 20px}
+header p{font-size:1.12rem;max-width:650px;color:var(--sub);margin:0}
+.projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+article{border:1px solid var(--line);border-radius:12px;background:#fff;padding:24px}
+article.featured{grid-column:1/-1;border-left:4px solid var(--accent)}
+h2{font-size:1.28rem;margin:0 0 8px;line-height:1.45}
+p{margin:0 0 14px}article p{color:var(--sub)}
+.tech{font-size:.83rem;color:var(--sub);margin-bottom:0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 12px}
+a{color:var(--accent);font-weight:700;text-underline-offset:3px}
+.button{display:inline-block;border:1px solid var(--accent);border-radius:8px;padding:10px 18px;text-decoration:none}
+.button.primary{color:#fff;background:var(--accent)}
+a:focus-visible{outline:3px solid #d69e35;outline-offset:3px}
+.note{font-size:.88rem;margin:0}
+footer{margin-top:30px;color:var(--sub);font-size:.9rem}
+@media(max-width:620px){main{padding:32px 16px}.projects{grid-template-columns:1fr}article{padding:20px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Student Club<br>Automation</h1>
+<p>学生団体の欠席連絡、部室の鍵管理、練習予定の共有を効率化するツール集。</p>
+</header>
+<section class="projects" aria-label="システム紹介">
+<article class="featured">
+<h2>部室鍵管理・情報共有</h2>
+<p>大学からの貸出・返却、部員の鍵の所持や受け渡しを記録し、掲示板に出欠、練習予定、お知らせを表示します。</p>
+<div class="actions"><a class="button primary" href="demo/index.html">鍵管理の操作デモ</a><a class="button" href="demo/board.html">掲示板を見る</a></div>
+<p class="note">デモは架空データのみ。本番システムには接続しません。</p>
+</article>
+<article>
+<h2>欠席連絡システム</h2>
+<p>フォームから欠席・遅刻・早退を登録。理由の公開範囲を分けたカレンダーとDiscordに連携します。</p>
+<p class="tech">Google Forms / Apps Script / Calendar / Discord</p>
+</article>
+<article>
+<h2>部屋割り予定表変換</h2>
+<p>Excelの部屋割り予定を、内容確認後にカレンダーへ取り込めるCSVに変換します。</p>
+<p class="tech">Python / openpyxl / CSV</p>
+</article>
+</section>
+<footer>導入手順、設計の背景、検証結果はリポジトリのREADME・関連文書を参照してください。</footer>
+</main>
+</body>
+</html>

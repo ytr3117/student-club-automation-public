@@ -1,0 +1,2889 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <title>鍵管理</title>
+
+  <style>
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Noto Sans JP",
+        sans-serif;
+
+      margin: 0;
+      padding: 16px;
+
+      background: #f3f4f6;
+      color: #222;
+    }
+
+
+    /* ==============================
+       全体
+       ============================== */
+
+    h1 {
+      font-size: 25px;
+      margin: 0 0 16px 0;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin:
+        24px 0 10px 0;
+    }
+
+
+    /* ==============================
+       カード
+       ============================== */
+
+    .card {
+      background: white;
+
+      border-radius: 14px;
+
+      padding: 16px;
+
+      margin: 10px 0;
+
+      box-shadow:
+        0 2px 6px rgba(0,0,0,0.08);
+    }
+
+
+    /* ==============================
+       部員選択
+       ============================== */
+
+    .login-area {
+      background: white;
+
+      border-radius: 14px;
+
+      padding: 18px;
+
+      box-shadow:
+        0 2px 6px rgba(0,0,0,0.08);
+    }
+
+
+    .login-title {
+      font-size: 20px;
+      font-weight: bold;
+
+      margin-bottom: 12px;
+    }
+
+
+    select {
+
+      width: 100%;
+
+      padding: 14px;
+
+      font-size: 18px;
+
+      border-radius: 10px;
+
+      border:
+        1px solid #ccc;
+
+      background: white;
+
+      margin-top: 5px;
+
+    }
+
+
+    /* ==============================
+       ボタン
+       ============================== */
+
+    button {
+
+      width: 100%;
+
+      padding: 14px;
+
+      margin-top: 10px;
+
+      border: none;
+
+      border-radius: 10px;
+
+      font-size: 17px;
+
+      font-weight: bold;
+
+      background: #333;
+
+      color: white;
+
+      cursor: pointer;
+
+    }
+
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+
+    button:disabled {
+      background: #aaa;
+    }
+
+
+    .logout {
+      background: #777;
+    }
+
+
+    .refresh {
+      background: #555;
+    }
+
+
+    /* ==============================
+       メッセージ
+       ============================== */
+
+    .message {
+
+      margin-top: 12px;
+
+      font-weight: bold;
+
+      color: #c62828;
+
+    }
+
+
+    .hidden {
+      display: none;
+    }
+
+
+    /* ==============================
+       操作者
+       ============================== */
+
+    .operator-card {
+
+      display: flex;
+
+      justify-content:
+        space-between;
+
+      align-items: center;
+
+      gap: 10px;
+
+    }
+
+
+    .operator-label {
+
+      color: #666;
+
+      font-size: 14px;
+
+    }
+
+
+    .operator-name {
+
+      font-size: 20px;
+
+      font-weight: bold;
+
+    }
+
+
+    /* ==============================
+       鍵
+       ============================== */
+
+    .key-name {
+
+      font-size: 19px;
+
+      font-weight: bold;
+
+    }
+
+
+    .status {
+
+      margin-top: 8px;
+
+      line-height: 1.6;
+
+      font-size: 16px;
+
+    }
+
+
+    .available {
+      color: #16803c;
+      font-weight: bold;
+    }
+
+
+    .borrowed {
+      color: #d32f2f;
+      font-weight: bold;
+    }
+
+
+    .key-button {
+      margin-top: 12px;
+    }
+
+
+    /* ==============================
+       自分が借りている鍵
+       ============================== */
+
+    .my-key {
+
+      border:
+        2px solid #4f6df5;
+
+      background:
+        #f5f7ff;
+
+    }
+
+
+    .my-key-label {
+
+      color:
+        #4f6df5;
+
+      font-size:
+        14px;
+
+      font-weight:
+        bold;
+
+      margin-bottom:
+        5px;
+
+    }
+
+
+    /* ==============================
+       出欠
+       ============================== */
+
+    #todayAbsences h3 {
+
+      margin-top: 18px;
+
+      margin-bottom: 8px;
+
+      font-size: 18px;
+
+    }
+
+
+    #todayAbsences .card {
+
+      margin-bottom: 8px;
+
+      padding: 13px;
+
+    }
+
+
+    /* ==============================
+       予定
+       ============================== */
+
+    #schedule h3 {
+
+      margin-top: 18px;
+
+      margin-bottom: 8px;
+
+      font-size: 18px;
+
+    }
+
+
+    #schedule .card {
+
+      margin-bottom: 8px;
+
+      padding: 13px;
+
+    }
+
+
+    /* ==============================
+       スマホ向け
+       ============================== */
+
+    @media (min-width: 700px) {
+
+      body {
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+    }
+
+    .operation-message {
+  display: none;
+  margin: 10px 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.operation-message.show {
+  display: block;
+  background: #eef7ee;
+  color: #267326;
+}
+
+.operation-message.error {
+  background: #fff0f0;
+  color: #c62828;
+}
+
+/* ==============================
+   確認モーダル
+   ============================== */
+
+.modal-overlay {
+  display: none;
+
+  position: fixed;
+  inset: 0;
+
+  z-index: 1000;
+
+  background: rgba(0, 0, 0, 0.45);
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+}
+
+.modal-overlay.show {
+  display: flex;
+}
+
+.confirm-modal {
+  width: 100%;
+  max-width: 360px;
+
+  background: white;
+
+  border-radius: 16px;
+
+  padding: 24px 20px 20px;
+
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.25);
+
+  text-align: center;
+}
+
+.confirm-icon {
+  font-size: 40px;
+  margin-bottom: 10px;
+}
+
+.confirm-title {
+  font-size: 20px;
+  font-weight: bold;
+
+  margin-bottom: 8px;
+}
+
+.confirm-text {
+  color: #666;
+
+  font-size: 14px;
+
+  margin-bottom: 24px;
+}
+
+.confirm-buttons {
+  display: flex;
+
+  gap: 10px;
+}
+
+.confirm-buttons button {
+  flex: 1;
+
+  min-height: 48px;
+
+  margin-top: 0;
+
+  border: none;
+
+  border-radius: 10px;
+
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.cancel-button {
+  background: #eeeeee;
+  color: #333;
+}
+
+.confirm-button {
+  background: #1976d2;
+  color: white;
+}
+/* ==============================
+   鍵の状態表示
+   ============================== */
+
+.key-university-status {
+  margin-top: 7px;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.key-holder {
+  margin-top: 4px;
+  font-size: 16px;
+  color: #555;
+}
+
+.key-time {
+  margin-top: 4px;
+  font-size: 14px;
+  color: #777;
+}
+
+.key-action-secondary {
+  background: #666;
+}
+
+.key-action-danger {
+  background: #c62828;
+}
+
+.key-action-primary {
+  background: #1976d2;
+}
+
+
+/* ==============================
+   鍵を渡す選択
+   ============================== */
+
+#handoverArea select {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+  </style>
+
+</head>
+
+
+<body>
+
+
+<!-- ==================================================
+     選択画面
+     ================================================== -->
+
+<div id="loginArea">
+
+  <h1>🔑 鍵管理</h1>
+
+
+  <div class="login-area">
+
+    <div class="login-title">
+      操作者を選択してください
+    </div>
+
+
+    <select id="memberSelect">
+
+      <option value="">
+        部員一覧を読み込んでいます...
+      </option>
+
+    </select>
+
+
+    <button
+      id="selectMemberButton"
+      onclick="selectMember()"
+      disabled>
+
+      この人として操作
+
+    </button>
+
+
+    <div
+      id="loginMessage"
+      class="message">
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- ==================================================
+     操作画面
+     ================================================== -->
+
+<div
+  id="mainArea"
+  class="hidden">
+  <div id="operationMessage" class="operation-message"></div>
+
+
+  <h1>🔑 鍵管理</h1>
+
+
+  <!-- 操作者 -->
+
+  <div class="card">
+
+    <div class="operator-label">
+      操作者
+    </div>
+
+    <div
+      id="operatorName"
+      class="operator-name">
+    </div>
+
+
+    <button
+      class="refresh"
+      onclick="refreshAll()">
+
+      🔄 情報を更新
+
+    </button>
+
+
+    <button
+      class="logout"
+      onclick="logout()">
+
+      操作者を変更
+
+    </button>
+
+  </div>
+
+
+
+  <!-- ==================================================
+       自分が借りている鍵
+       ================================================== -->
+
+  <div
+    id="myKeysArea"
+    class="hidden">
+
+    <h2>🔑 あなたが持っている鍵</h2>
+
+    <div id="myKeys"></div>
+
+  </div>
+
+
+
+  <!-- ==================================================
+       鍵一覧
+       ================================================== -->
+
+  <h2>現在の鍵の状態</h2>
+
+  <div id="keys">
+    読み込み中...
+  </div>
+
+
+
+  <!-- ==================================================
+       出欠
+       ================================================== -->
+
+  <h2>
+    📋 本日の欠席・遅刻・早退
+  </h2>
+
+  <div id="todayAbsences">
+    読み込み中...
+  </div>
+
+
+
+  <!-- ==================================================
+       予定
+       ================================================== -->
+
+  <h2>
+    📅 今後の予定
+  </h2>
+
+  <div id="schedule">
+    読み込み中...
+  </div>
+
+
+</div>
+
+<!-- ==================================================
+     操作確認モーダル
+     ================================================== -->
+
+<div id="confirmModal" class="modal-overlay">
+
+  <div class="confirm-modal">
+
+    <div class="confirm-icon">
+      🔑
+    </div>
+
+    <div
+      id="confirmTitle"
+      class="confirm-title">
+      鍵を借りますか？
+    </div>
+
+    <div
+      id="confirmText"
+      class="confirm-text">
+    </div>
+    <div
+  id="handoverArea"
+  class="hidden">
+
+  <select id="handoverMemberSelect">
+    <option value="">
+      渡す相手を選択してください
+    </option>
+  </select>
+
+</div>
+
+    <div class="confirm-buttons">
+
+      <button
+        type="button"
+        class="cancel-button"
+        onclick="closeConfirmModal()">
+
+        キャンセル
+
+      </button>
+
+      <button
+        type="button"
+        class="confirm-button"
+        id="confirmActionButton">
+
+        借りる
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<script>
+
+
+/* ==================================================
+   現在の操作者
+   ================================================== */
+
+let currentMember = null;
+
+
+
+/* ==================================================
+   部員一覧を取得
+   ================================================== */
+
+google.script.run
+
+  .withSuccessHandler(
+    function(members) {
+
+      console.log(
+        'getMembers成功:',
+        members
+      );
+
+      showMembers(members);
+
+    }
+  )
+
+  .withFailureHandler(
+    function(error) {
+
+      console.error(
+        'getMembers失敗:',
+        error
+      );
+
+
+      document.getElementById(
+        'memberSelect'
+      ).innerHTML =
+        '<option value="">部員一覧の読み込みに失敗しました</option>';
+
+
+      document.getElementById(
+        'loginMessage'
+      ).textContent =
+        '部員一覧の読み込みに失敗しました。';
+
+    }
+  )
+
+  .getMembers();
+
+
+
+/* ==================================================
+   部員一覧を表示
+   ================================================== */
+
+function showMembers(members) {
+
+  const select =
+    document.getElementById(
+      'memberSelect'
+    );
+
+  const button =
+    document.getElementById(
+      'selectMemberButton'
+    );
+
+
+  select.innerHTML = '';
+
+
+  if (
+    !members ||
+    members.length === 0
+  ) {
+
+    select.innerHTML =
+      '<option value="">有効な部員がいません</option>';
+
+    button.disabled = true;
+
+    return;
+
+  }
+
+
+  /*
+   * 初期選択肢
+   */
+
+  const firstOption =
+    document.createElement(
+      'option'
+    );
+
+  firstOption.value = '';
+
+  firstOption.textContent =
+    '操作者を選択してください';
+
+  select.appendChild(
+    firstOption
+  );
+
+
+  /*
+   * 部員
+   */
+
+  members.forEach(
+    function(member) {
+
+      const option =
+        document.createElement(
+          'option'
+        );
+
+
+      option.value =
+        member.id;
+
+
+      option.textContent =
+        member.name;
+
+
+      /*
+       * 必要ならIDも表示したい場合
+       *
+       * option.textContent =
+       *   member.id + '　' +
+       *   member.name;
+       */
+
+
+      select.appendChild(
+        option
+      );
+
+    }
+  );
+
+
+  select.onchange =
+    function() {
+
+      button.disabled =
+        !select.value;
+
+    };
+
+}
+
+
+
+/* ==================================================
+   操作者を選択
+   ================================================== */
+
+function selectMember() {
+
+  const memberId =
+    document.getElementById(
+      'memberSelect'
+    ).value;
+
+
+  if (!memberId) {
+
+    document.getElementById(
+      'loginMessage'
+    ).textContent =
+      '操作者を選択してください。';
+
+    return;
+
+  }
+
+
+  /*
+   * 選択された部員を取得
+   */
+
+  google.script.run
+
+    .withSuccessHandler(
+      function(members) {
+
+        const member =
+          members.find(
+            function(m) {
+
+              return (
+                String(m.id) ===
+                String(memberId)
+              );
+
+            }
+          );
+
+
+        if (!member) {
+
+          document.getElementById(
+            'loginMessage'
+          ).textContent =
+            '部員情報を取得できませんでした。';
+
+          return;
+
+        }
+
+
+        /*
+         * 現在の操作者として設定
+         */
+
+        currentMember = {
+
+          memberId:
+            member.id,
+
+          name:
+            member.name,
+
+          role:
+            member.role
+
+        };
+
+
+        /*
+         * 画面切り替え
+         */
+
+        document.getElementById(
+          'loginArea'
+        ).classList.add(
+          'hidden'
+        );
+
+
+        document.getElementById(
+          'mainArea'
+        ).classList.remove(
+          'hidden'
+        );
+
+
+        document.getElementById(
+          'operatorName'
+        ).textContent =
+          member.name;
+
+
+        /*
+         * 情報取得
+         */
+
+        refreshAll();
+
+      }
+    )
+
+    .withFailureHandler(
+      showError
+    )
+
+    .getMembers();
+
+}
+
+
+
+/* ==================================================
+   鍵一覧を取得
+   ================================================== */
+
+function loadKeys() {
+
+  google.script.run
+
+    .withSuccessHandler(
+      showKeys
+    )
+
+    .withFailureHandler(
+      showError
+    )
+
+    .getKeys();
+
+}
+
+
+
+/* ==================================================
+   鍵一覧を表示
+   ================================================== */
+
+/* ==================================================
+   鍵一覧を表示
+   ================================================== */
+
+function showKeys(keys) {
+
+  const container =
+    document.getElementById('keys');
+
+  const myKeysArea =
+    document.getElementById('myKeysArea');
+
+  const myKeys =
+    document.getElementById('myKeys');
+
+
+  container.innerHTML = '';
+  myKeys.innerHTML = '';
+
+  myKeysArea.classList.add('hidden');
+
+
+  if (
+    !keys ||
+    keys.length === 0
+  ) {
+
+    container.innerHTML =
+      '<div class="card">' +
+      '鍵情報がありません。' +
+      '</div>';
+
+    return;
+
+  }
+
+
+  /*
+   * ------------------------------------------
+   * 自分が現在持っている鍵
+   * ------------------------------------------
+   */
+
+  const myKeysList =
+    keys.filter(function(key) {
+
+      return (
+        key.universityStatus === '貸出中' &&
+        String(key.holderId) ===
+        String(currentMember.memberId)
+      );
+
+    });
+
+
+  if (
+    myKeysList.length > 0
+  ) {
+
+    myKeysArea.classList.remove(
+      'hidden'
+    );
+
+
+    myKeysList.forEach(
+      function(key) {
+
+        const card =
+          createMyKeyCard(key);
+
+        myKeys.appendChild(card);
+
+      }
+    );
+
+  }
+
+
+  /*
+   * ------------------------------------------
+   * 全鍵表示
+   * ------------------------------------------
+   */
+
+  keys.forEach(
+    function(key) {
+
+      const card =
+        document.createElement('div');
+
+      card.className =
+        'card';
+
+      card.dataset.keyId =
+        key.id;
+
+
+      /*
+       * 自分が持っている鍵は強調
+       */
+
+      const isMine =
+        key.universityStatus === '貸出中' &&
+        String(key.holderId) ===
+        String(currentMember.memberId);
+
+
+      if (isMine) {
+
+        card.classList.add(
+          'my-key'
+        );
+
+      }
+
+
+      /*
+       * 鍵名
+       */
+
+      const name =
+        document.createElement('div');
+
+      name.className =
+        'key-name';
+
+      name.textContent =
+        key.name;
+
+      card.appendChild(name);
+
+
+      /*
+       * 大学からの貸出状態
+       */
+
+      const universityStatus =
+        document.createElement('div');
+
+      universityStatus.className =
+        'key-university-status';
+
+
+      if (
+        key.universityStatus ===
+        '貸出中'
+      ) {
+
+        universityStatus.classList.add(
+          'borrowed'
+        );
+
+        universityStatus.textContent =
+          '🔴 大学貸出中';
+
+      } else {
+
+        universityStatus.classList.add(
+          'available'
+        );
+
+        universityStatus.textContent =
+          '🟢 大学返却済み';
+
+      }
+
+
+      card.appendChild(
+        universityStatus
+      );
+
+
+      /*
+       * 現在の所持者
+       */
+
+      const holder =
+        document.createElement('div');
+
+      holder.className =
+        'key-holder';
+
+
+      if (
+        key.holderName
+      ) {
+
+        holder.textContent =
+          '所持者：' +
+          key.holderName;
+
+      } else {
+
+        holder.textContent =
+          '所持者：なし';
+
+      }
+
+
+      card.appendChild(holder);
+
+
+      /*
+       * 大学貸出日時
+       */
+
+      if (
+        key.universityBorrowedTime
+      ) {
+
+        const time =
+          document.createElement('div');
+
+        time.className =
+          'key-time';
+
+        time.textContent =
+          '大学貸出：' +
+          key.universityBorrowedTime;
+
+        card.appendChild(time);
+
+      }
+
+
+      /*
+       * 所持開始日時
+       */
+
+      if (
+        key.heldTime &&
+        key.holderName
+      ) {
+
+        const heldTime =
+          document.createElement('div');
+
+        heldTime.className =
+          'key-time';
+
+        heldTime.textContent =
+          '所持開始：' +
+          key.heldTime;
+
+        card.appendChild(
+          heldTime
+        );
+
+      }
+
+
+      /*
+       * --------------------------------------
+       * 操作ボタン
+       * --------------------------------------
+       */
+
+      /*
+       * 大学から返却済み
+       */
+
+      if (
+        key.universityStatus !==
+        '貸出中'
+      ) {
+
+        /*
+         * 管理者だけ大学から借りる
+         */
+
+        if (
+          currentMember.role ===
+          'admin'
+        ) {
+
+          const button =
+            document.createElement(
+              'button'
+            );
+
+          button.className =
+            'key-button key-action-primary';
+
+          button.textContent =
+            '大学から借りる';
+
+          button.onclick =
+            function() {
+
+              borrowUniversityKeyUI(
+                key.id
+              );
+
+            };
+
+          card.appendChild(
+            button
+          );
+
+        }
+
+      }
+
+
+      /*
+       * --------------------------------------
+       * 大学貸出中
+       * --------------------------------------
+       */
+
+      else {
+
+        /*
+         * 誰も持っていない
+         */
+
+        if (
+          !key.holderId
+        ) {
+
+          const takeButton =
+            document.createElement(
+              'button'
+            );
+
+          takeButton.className =
+            'key-button key-action-primary';
+
+          takeButton.textContent =
+            'この鍵を持つ';
+
+          takeButton.onclick =
+            function() {
+
+              takeKeyUI(
+                key.id
+              );
+
+            };
+
+          card.appendChild(
+            takeButton
+          );
+
+
+          /*
+           * 管理者なら大学へ返却可能
+           */
+
+          if (
+            currentMember.role ===
+            'admin'
+          ) {
+
+            const universityReturnButton =
+              document.createElement(
+                'button'
+              );
+
+            universityReturnButton.className =
+              'key-button key-action-danger';
+
+            universityReturnButton.textContent =
+              '大学へ返却';
+
+            universityReturnButton.onclick =
+              function() {
+
+                returnUniversityKeyUI(
+                  key.id
+                );
+
+              };
+
+            card.appendChild(
+              universityReturnButton
+            );
+
+          }
+
+        }
+
+
+        /*
+         * ----------------------------------
+         * 誰かが持っている
+         * ----------------------------------
+         */
+
+        else {
+
+          /*
+           * 自分が持っている
+           */
+
+          if (
+            String(key.holderId) ===
+            String(currentMember.memberId)
+          ) {
+
+            const releaseButton =
+              document.createElement(
+                'button'
+              );
+
+            releaseButton.className =
+              'key-button key-action-secondary';
+
+            releaseButton.textContent =
+              'この鍵を手放す';
+
+            releaseButton.onclick =
+              function() {
+
+                releaseKeyUI(
+                  key.id
+                );
+
+              };
+
+            card.appendChild(
+              releaseButton
+            );
+
+
+            /*
+             * 他の部員へ渡す
+             */
+
+            const handoverButton =
+              document.createElement(
+                'button'
+              );
+
+            handoverButton.className =
+              'key-button';
+
+            handoverButton.textContent =
+              '別の人に渡す';
+
+            handoverButton.onclick =
+              function() {
+
+                handoverKeyUI(
+                  key.id
+                );
+
+              };
+
+            card.appendChild(
+              handoverButton
+            );
+
+          }
+
+        }
+
+      }
+
+
+      container.appendChild(
+        card
+      );
+
+    }
+  );
+
+}
+
+
+
+/* ==================================================
+   自分が借りている鍵
+   ================================================== */
+
+/* ==================================================
+   自分が持っている鍵
+   ================================================== */
+
+function createMyKeyCard(key) {
+
+  const card =
+    document.createElement('div');
+
+  card.className =
+    'card my-key';
+
+  card.dataset.keyId =
+    key.id;
+
+
+  const label =
+    document.createElement('div');
+
+  label.className =
+    'my-key-label';
+
+  label.textContent =
+    '現在あなたが所持しています';
+
+
+  const name =
+    document.createElement('div');
+
+  name.className =
+    'key-name';
+
+  name.textContent =
+    key.name;
+
+
+  const detail =
+    document.createElement('div');
+
+  detail.className =
+    'status';
+
+  detail.textContent = '🔴 大学貸出中';
+  detail.appendChild(document.createElement('br'));
+  detail.appendChild(document.createTextNode('所持者：' + key.holderName));
+
+
+  if (
+    key.heldTime
+  ) {
+
+    detail.appendChild(document.createElement('br'));
+    detail.appendChild(document.createTextNode('所持開始：' + key.heldTime));
+
+  }
+
+
+  /*
+   * 手放す
+   */
+
+  const releaseButton =
+    document.createElement('button');
+
+  releaseButton.className =
+    'key-button key-action-secondary';
+
+  releaseButton.textContent =
+    'この鍵を手放す';
+
+  releaseButton.onclick =
+    function() {
+
+      releaseKeyUI(
+        key.id
+      );
+
+    };
+
+
+  /*
+   * 別の人に渡す
+   */
+
+  const handoverButton =
+    document.createElement('button');
+
+  handoverButton.className =
+    'key-button';
+
+  handoverButton.textContent =
+    '別の人に渡す';
+
+  handoverButton.onclick =
+    function() {
+
+      handoverKeyUI(
+        key.id
+      );
+
+    };
+
+
+  card.appendChild(
+    label
+  );
+
+  card.appendChild(
+    name
+  );
+
+  card.appendChild(
+    detail
+  );
+
+  card.appendChild(
+    releaseButton
+  );
+
+  card.appendChild(
+    handoverButton
+  );
+
+
+  return card;
+
+}
+
+
+/* ==================================================
+   大学から借りる
+   ================================================== */
+
+function borrowUniversityKeyUI(keyId) {
+
+  const key =
+    getKeyFromCurrentCards(keyId);
+
+  const keyName =
+    key ? key.name : 'この鍵';
+
+
+  openConfirmModal(
+
+    '大学から借りますか？',
+
+    keyName +
+    'を大学から借ります。',
+
+    '借りる',
+
+    function() {
+
+      google.script.run
+
+        .withSuccessHandler(
+          function(result) {
+
+            if (!result.success) {
+
+              showOperationMessage(
+                result.message,
+                true
+              );
+
+              return;
+
+            }
+
+            showOperationMessage(
+              result.message,
+              false
+            );
+
+            loadKeys();
+
+          }
+        )
+
+        .withFailureHandler(
+          function(error) {
+
+            showError(error);
+
+          }
+        )
+
+        .borrowUniversityKey(
+          keyId,
+          currentMember.memberId
+        );
+
+    }
+
+  );
+
+}
+
+/* ==================================================
+   鍵を持つ
+   ================================================== */
+
+function takeKeyUI(keyId) {
+
+  const key =
+    getKeyFromCurrentCards(keyId);
+
+  const keyName =
+    key ? key.name : 'この鍵';
+
+
+  openConfirmModal(
+
+    'この鍵を持ちますか？',
+
+    keyName +
+    'の所持者をあなたに変更します。',
+
+    '持つ',
+
+    function() {
+
+      google.script.run
+
+        .withSuccessHandler(
+          function(result) {
+
+            if (!result.success) {
+
+              showOperationMessage(
+                result.message,
+                true
+              );
+
+              loadKeys();
+
+              return;
+
+            }
+
+            showOperationMessage(
+              result.message,
+              false
+            );
+
+            loadKeys();
+
+          }
+        )
+
+        .withFailureHandler(
+          showError
+        )
+
+        .takeKey(
+          keyId,
+          currentMember.memberId
+        );
+
+    }
+
+  );
+
+}
+
+/* ==================================================
+   鍵を手放す
+   ================================================== */
+
+function releaseKeyUI(keyId) {
+
+  const key =
+    getKeyFromCurrentCards(keyId);
+
+  const keyName =
+    key ? key.name : 'この鍵';
+
+
+  openConfirmModal(
+
+    '鍵を手放しますか？',
+
+    keyName +
+    'の所持者を「なし」にします。',
+
+    '手放す',
+
+    function() {
+
+      google.script.run
+
+        .withSuccessHandler(
+          function(result) {
+
+            if (!result.success) {
+
+              showOperationMessage(
+                result.message,
+                true
+              );
+
+              loadKeys();
+
+              return;
+
+            }
+
+            showOperationMessage(
+              result.message,
+              false
+            );
+
+            loadKeys();
+
+          }
+        )
+
+        .withFailureHandler(
+          showError
+        )
+
+        .releaseKey(
+          keyId,
+          currentMember.memberId
+        );
+
+    }
+
+  );
+
+}
+
+/* ==================================================
+   大学へ返却
+   ================================================== */
+
+function returnUniversityKeyUI(keyId) {
+
+  const key =
+    getKeyFromCurrentCards(keyId);
+
+  const keyName =
+    key ? key.name : 'この鍵';
+
+
+  openConfirmModal(
+
+    '大学へ返却しますか？',
+
+    keyName +
+    'を大学へ返却します。',
+
+    '大学へ返却',
+
+    function() {
+
+      google.script.run
+
+        .withSuccessHandler(
+          function(result) {
+
+            if (!result.success) {
+
+              showOperationMessage(
+                result.message,
+                true
+              );
+
+              loadKeys();
+
+              return;
+
+            }
+
+            showOperationMessage(
+              result.message,
+              false
+            );
+
+            loadKeys();
+
+          }
+        )
+
+        .withFailureHandler(
+          showError
+        )
+
+        .returnUniversityKey(
+          keyId,
+          currentMember.memberId
+        );
+
+    }
+
+  );
+
+}
+
+/* ==================================================
+   別の人に渡す
+   ================================================== */
+
+function handoverKeyUI(keyId) {
+
+  if (!currentMember) {
+    return;
+  }
+
+
+  const key =
+    getKeyFromCurrentCards(keyId);
+
+  const keyName =
+    key ? key.name : 'この鍵';
+
+
+  /*
+   * 部員一覧を取得
+   */
+
+  google.script.run
+
+    .withSuccessHandler(
+      function(members) {
+
+        const select =
+          document.getElementById(
+            'handoverMemberSelect'
+          );
+
+        select.innerHTML =
+          '';
+
+
+        const first =
+          document.createElement(
+            'option'
+          );
+
+        first.value =
+          '';
+
+        first.textContent =
+          '渡す相手を選択してください';
+
+        select.appendChild(
+          first
+        );
+
+
+        members.forEach(
+          function(member) {
+
+            /*
+             * 自分自身は除外
+             */
+
+            if (
+              String(member.id) ===
+              String(currentMember.memberId)
+            ) {
+              return;
+            }
+
+
+            const option =
+              document.createElement(
+                'option'
+              );
+
+            option.value =
+              member.id;
+
+            option.textContent =
+              member.name;
+
+            select.appendChild(
+              option
+            );
+
+          }
+        );
+
+
+        /*
+         * モーダル
+         */
+
+        openHandoverModal(
+          keyId,
+          keyName
+        );
+
+      }
+    )
+
+    .withFailureHandler(
+      showError
+    )
+
+    .getMembers();
+
+}
+
+/* ==================================================
+   鍵を渡すモーダル
+   ================================================== */
+
+function openHandoverModal(
+  keyId,
+  keyName
+) {
+
+  google.script.run
+
+    .withSuccessHandler(
+      function(members) {
+
+        const select =
+          document.getElementById(
+            'handoverMemberSelect'
+          );
+
+        select.innerHTML = '';
+
+
+        const first =
+          document.createElement(
+            'option'
+          );
+
+        first.value = '';
+
+        first.textContent =
+          '渡す相手を選択してください';
+
+        select.appendChild(first);
+
+
+        members.forEach(
+          function(member) {
+
+            if (
+              String(member.id) ===
+              String(currentMember.memberId)
+            ) {
+              return;
+            }
+
+
+            const option =
+              document.createElement(
+                'option'
+              );
+
+            option.value =
+              member.id;
+
+            option.textContent =
+              member.name;
+
+            select.appendChild(
+              option
+            );
+
+          }
+        );
+
+
+        const modal =
+          document.getElementById(
+            'confirmModal'
+          );
+
+        const title =
+          document.getElementById(
+            'confirmTitle'
+          );
+
+        const text =
+          document.getElementById(
+            'confirmText'
+          );
+
+        const handoverArea =
+          document.getElementById(
+            'handoverArea'
+          );
+
+        const button =
+          document.getElementById(
+            'confirmActionButton'
+          );
+
+
+        title.textContent =
+          '鍵を渡しますか？';
+
+        text.textContent =
+          keyName +
+          'を別の部員に渡します。';
+
+        button.textContent =
+          '渡す';
+
+
+        handoverArea.classList.remove(
+          'hidden'
+        );
+
+
+        confirmRequiresMember =
+          true;
+
+
+        confirmCallback =
+          function() {
+
+            const toMemberId =
+              select.value;
+
+
+            if (!toMemberId) {
+
+              showOperationMessage(
+                '渡す相手を選択してください。',
+                true
+              );
+
+              return false;
+
+            }
+
+
+            executeHandoverKey(
+              keyId,
+              toMemberId
+            );
+
+            return true;
+
+          };
+
+
+        modal.classList.add(
+          'show'
+        );
+
+      }
+    )
+
+    .withFailureHandler(
+      showError
+    )
+
+    .getMembers();
+
+}
+
+/* ==================================================
+   実際の手渡し処理
+   ================================================== */
+
+function executeHandoverKey(
+  keyId,
+  toMemberId
+) {
+
+  google.script.run
+
+    .withSuccessHandler(
+      function(result) {
+
+        if (!result.success) {
+
+          showOperationMessage(
+            result.message,
+            true
+          );
+
+          loadKeys();
+
+          return;
+
+        }
+
+
+        showOperationMessage(
+          result.message,
+          false
+        );
+
+
+        loadKeys();
+
+      }
+    )
+
+    .withFailureHandler(
+      showError
+    )
+
+    .handoverKey(
+      keyId,
+      currentMember.memberId,
+      toMemberId
+    );
+
+}
+/* ==================================================
+   現在表示している鍵を取得
+   ================================================== */
+
+function getKeyFromCurrentCards(keyId) {
+
+  const card =
+    document.querySelector(
+      '[data-key-id="' + keyId + '"]'
+    );
+
+
+  if (!card) {
+    return null;
+  }
+
+
+  return {
+    id: keyId,
+
+    name:
+      card.querySelector(
+        '.key-name'
+      )?.textContent || ''
+  };
+
+}
+
+
+/* ==================================================
+   本日の出欠
+   ================================================== */
+
+function loadTodayAbsences() {
+
+  google.script.run
+
+    .withSuccessHandler(
+      function(result) {
+
+        const container =
+          document.getElementById(
+            'todayAbsences'
+          );
+
+
+        if (!result.success) {
+
+          container.textContent =
+            result.message;
+
+          return;
+
+        }
+
+
+        container.innerHTML =
+          '';
+
+
+        const categories = [
+
+          {
+            name: '欠席',
+            icon: '🔴'
+          },
+
+          {
+            name: '遅刻',
+            icon: '🟡'
+          },
+
+          {
+            name: '早退',
+            icon: '🟠'
+          }
+
+        ];
+
+
+        categories.forEach(
+          function(category) {
+
+            const records =
+              result.records.filter(
+                function(record) {
+
+                  return (
+                    record.type ===
+                    category.name
+                  );
+
+                }
+              );
+
+
+            if (
+              records.length === 0
+            ) {
+              return;
+            }
+
+
+            const title =
+              document.createElement(
+                'h3'
+              );
+
+
+            title.textContent =
+              category.icon +
+              ' ' +
+              category.name;
+
+
+            container.appendChild(
+              title
+            );
+
+
+            records.forEach(
+              function(record) {
+
+                const card =
+                  document.createElement(
+                    'div'
+                  );
+
+                card.className =
+                  'card';
+
+
+                const name =
+                  document.createElement(
+                    'div'
+                  );
+
+                name.textContent =
+                  record.name;
+
+                name.style.fontWeight =
+                  'bold';
+
+                name.style.fontSize =
+                  '18px';
+
+
+                const detail =
+                  document.createElement(
+                    'div'
+                  );
+
+
+                let text =
+                  record.part;
+
+
+                if (
+                  record.time
+                ) {
+
+                  text +=
+                    '　' +
+                    record.time;
+
+                }
+
+
+                detail.textContent =
+                  text;
+
+
+                detail.style.marginTop =
+                  '5px';
+
+
+                card.appendChild(
+                  name
+                );
+
+                card.appendChild(
+                  detail
+                );
+
+
+                container.appendChild(
+                  card
+                );
+
+              }
+            );
+
+          }
+        );
+
+
+        if (
+          result.records.length === 0
+        ) {
+
+          container.innerHTML =
+            '<p>本日の連絡はありません。</p>';
+
+        }
+
+      }
+    )
+
+    .withFailureHandler(
+      function(error) {
+
+        document.getElementById(
+          'todayAbsences'
+        ).textContent =
+          '欠席情報の読み込みに失敗しました。';
+
+        console.error(
+          error
+        );
+
+      }
+    )
+
+    .getTodayAbsences();
+
+}
+
+
+
+/* ==================================================
+   予定
+   ================================================== */
+
+function loadSchedule() {
+
+  const container =
+    document.getElementById(
+      'schedule'
+    );
+
+
+  container.textContent =
+    '予定を読み込んでいます...';
+
+
+  google.script.run
+
+    .withSuccessHandler(
+      function(result) {
+
+        if (!result.success) {
+
+          container.textContent =
+            result.message;
+
+          return;
+
+        }
+
+
+        container.innerHTML =
+          '';
+
+
+        if (
+          result.records.length === 0
+        ) {
+
+          container.textContent =
+            '今後の予定はありません。';
+
+          return;
+
+        }
+
+
+        let currentDate =
+          '';
+
+
+        result.records.forEach(
+          function(event) {
+
+            if (
+              event.date !==
+              currentDate
+            ) {
+
+              currentDate =
+                event.date;
+
+
+              const dateTitle =
+                document.createElement(
+                  'h3'
+                );
+
+
+              dateTitle.textContent =
+                event.date +
+                '（' +
+                event.day +
+                '）';
+
+
+              container.appendChild(
+                dateTitle
+              );
+
+            }
+
+
+            const card =
+              document.createElement(
+                'div'
+              );
+
+
+            card.className =
+              'card';
+
+
+            const title =
+              document.createElement(
+                'div'
+              );
+
+
+            title.textContent =
+              event.title;
+
+
+            title.style.fontWeight =
+              'bold';
+
+
+            const time =
+              document.createElement(
+                'div'
+              );
+
+
+            time.textContent =
+              event.allDay
+                ? '終日'
+                : event.startTime +
+                  ' ～ ' +
+                  event.endTime;
+
+
+            card.appendChild(
+              title
+            );
+
+            card.appendChild(
+              time
+            );
+
+
+            container.appendChild(
+              card
+            );
+
+          }
+        );
+
+      }
+    )
+
+    .withFailureHandler(
+      function(error) {
+
+        container.textContent =
+          '予定の読み込みに失敗しました。';
+
+        console.error(
+          error
+        );
+
+      }
+    )
+
+    .getSchedule();
+
+}
+
+
+
+/* ==================================================
+   全情報を更新
+   ================================================== */
+
+function refreshAll() {
+
+  loadKeys();
+
+  loadTodayAbsences();
+
+  loadSchedule();
+
+}
+
+
+
+/* ==================================================
+   操作者変更
+   ================================================== */
+
+function logout() {
+
+  currentMember =
+    null;
+
+
+  document.getElementById(
+    'mainArea'
+  ).classList.add(
+    'hidden'
+  );
+
+
+  document.getElementById(
+    'loginArea'
+  ).classList.remove(
+    'hidden'
+  );
+
+
+  document.getElementById(
+    'memberSelect'
+  ).value =
+    '';
+
+
+  document.getElementById(
+    'selectMemberButton'
+  ).disabled =
+    true;
+
+
+  document.getElementById(
+    'loginMessage'
+  ).textContent =
+    '';
+
+
+  document.getElementById(
+    'operatorName'
+  ).textContent =
+    '';
+
+
+  document.getElementById(
+    'keys'
+  ).innerHTML =
+    '読み込み中...';
+
+
+  document.getElementById(
+    'myKeys'
+  ).innerHTML =
+    '';
+
+
+  document.getElementById(
+    'myKeysArea'
+  ).classList.add(
+    'hidden'
+  );
+
+}
+
+
+
+/* ==================================================
+   エラー
+   ================================================== */
+
+function showError(error) {
+
+  console.error(
+    error
+  );
+
+
+  showOperationMessage(
+    'エラー：' +
+    (
+      error.message ||
+      error
+    ),
+    true
+  );
+
+}
+
+/* ==================================================
+   確認モーダル
+   ================================================== */
+
+let confirmCallback = null;
+
+
+function openConfirmModal(
+  title,
+  text,
+  buttonText,
+  callback
+) {
+
+  const modal =
+    document.getElementById(
+      'confirmModal'
+    );
+
+  const titleElement =
+    document.getElementById(
+      'confirmTitle'
+    );
+
+  const textElement =
+    document.getElementById(
+      'confirmText'
+    );
+
+  const actionButton =
+    document.getElementById(
+      'confirmActionButton'
+    );
+
+
+  const handoverArea =
+    document.getElementById(
+      'handoverArea'
+    );
+
+
+  titleElement.textContent =
+    title;
+
+  textElement.textContent =
+    text;
+
+  actionButton.textContent =
+    buttonText;
+
+
+  handoverArea.classList.add(
+    'hidden'
+  );
+
+
+  confirmCallback =
+    callback;
+
+
+  confirmRequiresMember =
+    false;
+
+
+  modal.classList.add(
+    'show'
+  );
+
+}
+
+
+function closeConfirmModal() {
+
+  const modal =
+    document.getElementById(
+      'confirmModal'
+    );
+
+  const handoverArea =
+    document.getElementById(
+      'handoverArea'
+    );
+
+
+  modal.classList.remove(
+    'show'
+  );
+
+
+  if (handoverArea) {
+
+    handoverArea.classList.add(
+      'hidden'
+    );
+
+  }
+
+
+  confirmCallback =
+    null;
+
+}
+
+
+/*
+ * 「借りる」「返却する」を押したとき
+ */
+
+document.getElementById(
+  'confirmActionButton'
+).onclick =
+  function() {
+
+    if (!confirmCallback) {
+      return;
+    }
+
+
+    const callback =
+      confirmCallback;
+
+
+    if (
+      confirmRequiresMember
+    ) {
+
+      const result =
+        callback();
+
+
+      /*
+       * 相手が選ばれていなければ
+       * モーダルを閉じない
+       */
+
+      if (result === false) {
+        return;
+      }
+
+    } else {
+
+      closeConfirmModal();
+
+      callback();
+
+    }
+
+  };
+
+function showOperationMessage(message, isError) {
+
+  const el =
+    document.getElementById('operationMessage');
+
+  if (!el) return;
+
+  el.textContent = message;
+
+  el.classList.add('show');
+
+  if (isError) {
+    el.classList.add('error');
+  } else {
+    el.classList.remove('error');
+  }
+
+  clearTimeout(window.operationMessageTimer);
+
+  window.operationMessageTimer =
+    setTimeout(function() {
+
+      el.classList.remove('show');
+      el.classList.remove('error');
+      el.textContent = '';
+
+    }, 2500);
+}
+</script>
+
+</body>
+</html>
